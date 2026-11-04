@@ -1,8 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
-
 :root {
   /* Color Palette - Clean Minimal */
-  --bg-primary: #0a0a0a;
+  --bg-primary: #09090b;
   --bg-secondary: #111111;
   --bg-tertiary: #171717;
   --bg-card: #171717;
@@ -33,9 +31,17 @@
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
 
   /* Typography - Developer focused */
-  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+  --font-display: var(--font-display-face), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: var(--font-sans-face), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), 'SF Mono', 'Fira Code', monospace;
+
+  /* Spectrum: each colour is one kind of finding */
+  --sp-security: #ef6461;
+  --sp-performance: #f4b860;
+  --sp-quality: #5ec4e6;
+  --sp-docs: #a48bf5;
+  --sp-chat: #7bd389;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Spacing */
   --radius-sm: 4px;
@@ -127,12 +133,15 @@ input::placeholder, textarea::placeholder {
 
 /* Navigation */
 .nav {
-  padding: 1.25rem 2.5rem;
+  padding: 1rem 2.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1.5rem;
   border-bottom: 1px solid var(--border-color);
-  background: var(--bg-primary);
+  background: rgba(9, 9, 11, 0.72);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
   position: sticky;
   top: 0;
   z-index: 100;
@@ -186,6 +195,7 @@ input::placeholder, textarea::placeholder {
 
 .nav-link.active {
   color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 /* Main Content */
@@ -1081,140 +1091,53 @@ input::placeholder, textarea::placeholder {
 }
 
 /* ============================================
-   MINIMALIST CUSTOM CURSOR
+   SHARED: skip link, ambient light, server status
    ============================================ */
-
-/* Hide default cursor on desktop */
-@media (pointer: fine) {
-  * {
-    cursor: none !important;
-  }
-}
-
-/* Outer ring - follows with lag */
-.custom-cursor {
+.skip-link {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 36px;
-  height: 36px;
-  margin-left: -18px;
-  margin-top: -18px;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 99999;
-  opacity: 0;
-  transition:
-    width 0.2s ease-out,
-    height 0.2s ease-out,
-    margin 0.2s ease-out,
-    opacity 0.15s ease-out,
-    border-color 0.2s ease-out,
-    background-color 0.2s ease-out;
-  will-change: transform;
-  mix-blend-mode: difference;
+  left: 1rem;
+  top: -4rem;
+  z-index: 1000;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  text-decoration: none;
+  transition: top var(--transition-medium);
+}
+.skip-link:focus { top: 1rem; }
+
+:focus-visible {
+  outline: 1.5px solid var(--sp-quality);
+  outline-offset: 3px;
 }
 
-/* Inner dot - precise position */
-.custom-cursor-dot {
+.ambient {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 4px;
-  height: 4px;
-  margin-left: -2px;
-  margin-top: -2px;
-  background: #fff;
-  border-radius: 50%;
+  inset: 0;
+  z-index: 0;
   pointer-events: none;
-  z-index: 100000;
-  opacity: 0;
-  transition:
-    width 0.15s ease-out,
-    height 0.15s ease-out,
-    margin 0.15s ease-out,
-    opacity 0.15s ease-out,
-    background-color 0.15s ease-out;
-  will-change: transform;
+  background:
+    radial-gradient(60vw 40vh at 85% -10%, rgba(164, 139, 245, 0.07), transparent 70%),
+    radial-gradient(50vw 40vh at -10% 110%, rgba(94, 196, 230, 0.05), transparent 70%);
 }
 
-/* Visible state */
-.custom-cursor.visible,
-.custom-cursor-dot.visible {
-  opacity: 1;
+@keyframes pulse-dot { 50% { opacity: 0.3; } }
+
+.nav-right { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+
+@media (max-width: 860px) {
+  .nav { padding: 0.875rem 1rem; }
+  .nav-links { overflow-x: auto; scrollbar-width: none; }
+  .nav-link { padding: 0.45rem 0.6rem; font-size: 0.8125rem; }
 }
 
-/* Hover over interactive elements */
-.custom-cursor.pointer {
-  width: 48px;
-  height: 48px;
-  margin-left: -24px;
-  margin-top: -24px;
-  border-color: rgba(255, 255, 255, 0.8);
-  background: rgba(255, 255, 255, 0.05);
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
-.custom-cursor-dot.pointer {
-  width: 6px;
-  height: 6px;
-  margin-left: -3px;
-  margin-top: -3px;
-  background: #fff;
-}
-
-/* Clicking state */
-.custom-cursor.clicking {
-  width: 28px;
-  height: 28px;
-  margin-left: -14px;
-  margin-top: -14px;
-  border-color: #fff;
-  background: rgba(255, 255, 255, 0.15);
-}
-
-.custom-cursor-dot.clicking {
-  width: 2px;
-  height: 2px;
-  margin-left: -1px;
-  margin-top: -1px;
-}
-
-/* Text input state */
-.custom-cursor.text {
-  width: 4px;
-  height: 24px;
-  margin-left: -2px;
-  margin-top: -12px;
-  border-radius: 2px;
-  border: none;
-  background: rgba(255, 255, 255, 0.8);
-  animation: cursorBlink 1s ease-in-out infinite;
-}
-
-.custom-cursor.text + .custom-cursor-dot {
-  opacity: 0;
-}
-
-@keyframes cursorBlink {
-  0%, 50%, 100% { opacity: 1; }
-  25%, 75% { opacity: 0.5; }
-}
-
-/* Hide custom cursor on touch devices */
-@media (hover: none) and (pointer: coarse) {
-  .custom-cursor,
-  .custom-cursor-dot {
-    display: none !important;
-  }
-
-  * {
-    cursor: auto !important;
-  }
-}
-
-/* Hide when interacting with code editors (Monaco) */
-.monaco-editor .custom-cursor,
-.monaco-editor .custom-cursor-dot {
-  display: none;
-}
+/* Severity colour, shared by landing and review */
+.sev-critical { --sev: var(--sp-security); }
+.sev-high { --sev: var(--sp-performance); }
+.sev-moderate { --sev: #e5d36b; }
+.sev-low { --sev: var(--sp-quality); }

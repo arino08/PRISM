@@ -130,8 +130,9 @@ PRISM includes a powerful Retrieval-Augmented Generation chat system:
 - **Monaco Editor**: VS Code-quality code editing experience
 - **Dark Mode**: Eye-friendly interface for long sessions
 - **Responsive Layout**: Works on desktop and tablets
-- **Custom Cursor Effects**: Engaging interactive elements
-- **3D Background Effects**: Dynamic visual experience
+- **Motion design (GSAP)**: Animated prism hero, scroll-driven live scan of real analyzer output, inline editor markers
+- **Language auto-detection**: The review page detects the snippet's language and runs that language's rules
+- **Cold-start aware**: The free Render API is pinged on page load so it is usually awake before the first scan
 
 ---
 
@@ -188,7 +189,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### Code Review
 
-1. Navigate to **Code Review** from the dashboard
+1. Navigate to **Review** from the nav
 2. Paste your code in the Monaco editor (or use sample code)
 3. Select the programming language
 4. Choose analysis mode:
@@ -199,7 +200,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### Documentation Generation
 
-1. Navigate to **Documentation** from the dashboard
+1. Navigate to **Docs** from the nav
 2. Paste your code in the editor
 3. Click **Generate Docs**
 4. View generated:
@@ -209,7 +210,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### GitHub Repository Analysis
 
-1. Navigate to **GitHub** from the dashboard
+1. Navigate to **GitHub** from the nav
 2. Sign in with GitHub (optional, for private repos)
 3. Enter repository URL (e.g., `https://github.com/user/repo`)
 4. Click **Analyze Repository**
@@ -294,7 +295,7 @@ ai-code-review/
 ├── frontend/                    # Next.js 14 Application
 │   ├── src/
 │   │   ├── app/                # App Router pages
-│   │   │   ├── page.js         # Dashboard
+│   │   │   ├── page.js         # Landing page (components/landing/*)
 │   │   │   ├── review/         # Code review page
 │   │   │   ├── docs/           # Documentation generator
 │   │   │   ├── github/         # GitHub integration
@@ -303,11 +304,10 @@ ai-code-review/
 │   │   │   ├── settings/       # User settings
 │   │   │   └── api/auth/       # NextAuth.js endpoints
 │   │   ├── components/         # Reusable UI components
-│   │   │   ├── Dashboard.js    # Main dashboard
-│   │   │   ├── ReviewPanel.js  # Code review UI
-│   │   │   ├── Navigation.js   # Nav bar
-│   │   │   ├── Background3D.js # 3D effects
-│   │   │   └── CustomCursor.js # Cursor effects
+│   │   ├── components/landing/ # Hero, LiveScan, Capabilities, Pipeline
+│   │   │   ├── ReviewPanel.js  # Findings list (review + GitHub pages)
+│   │   │   └── Navigation.js   # Nav bar (also pre-wakes the API)
+│   │   ├── lib/                # gsap setup, API wake/fetch, samples, demo data
 │   │   └── context/            # React Context (settings)
 │   └── public/                 # Static assets
 │

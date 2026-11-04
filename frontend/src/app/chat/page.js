@@ -32,8 +32,12 @@ export default function ChatPage() {
 
   const messagesEndRef = useRef(null);
 
+  // Scroll the message list only; scrollIntoView on mount also scrolled the window,
+  // hiding the page title under the sticky nav.
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const end = messagesEndRef.current;
+    if (!end || messages.length === 0) return;
+    end.parentElement?.scrollTo({ top: end.parentElement.scrollHeight, behavior: 'smooth' });
   }, [messages]);
 
   const handleIndex = async () => {

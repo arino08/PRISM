@@ -41,6 +41,15 @@ const SECURITY_PATTERNS = {
       severity: 'critical',
       languages: ['javascript', 'typescript', 'java', 'php']
     },
+    {
+      // "SELECT ... WHERE id = " + id — the keyword sits inside the literal, before the +
+      pattern: /['"`][^'"`\n]*\b(?:SELECT\b[^'"`\n]*\bFROM|INSERT\s+INTO|UPDATE\b[^'"`\n]*\bSET|DELETE\s+FROM)\b[^'"`\n]*['"`]\s*\+\s*[\w.$[\]()]+/gi,
+      title: 'SQL Injection (Concatenated Query)',
+      description: 'A SQL statement is assembled by appending a variable to a string literal, so the variable can rewrite the query.',
+      fix: "Use parameterized queries: db.query('SELECT * FROM users WHERE id = ?', [id])",
+      severity: 'critical',
+      languages: ['javascript', 'typescript', 'java']
+    },
     // Node.js Command Injection
     {
       pattern: /(?:child_process|cp)\.exec\s*\(\s*['"`].*\$\{/gi,
@@ -78,7 +87,7 @@ const SECURITY_PATTERNS = {
       languages: ['python']
     },
     {
-      pattern: /cursor\.execute\s*\(\s*f?['"].*\{/gi,
+      pattern: /\.execute\s*\(\s*f?['"].*\{/gi,
       title: 'SQL Injection (Python f-string)',
       description: 'Using f-strings or format() in SQL queries enables injection.',
       fix: 'Use parameterized queries: cursor.execute("SELECT * FROM users WHERE id = %s", (user_id,))',
@@ -307,7 +316,7 @@ const SECURITY_PATTERNS = {
   // ---------------------------------------------------------
   secrets: [
     {
-      pattern: /(?:password|passwd|pwd|secret|token|api[_-]?key|auth[_-]?token)\s*[:=]\s*['"`][^'"`]{3,}['"`]/gi,
+      pattern: /(?:password|passwd|pwd|secret|token|api[_-]?key|auth[_-]?token)(?:[_-]?key)?\s*[:=]\s*['"`][^'"`]{3,}['"`]/gi,
       title: 'Generic Hardcoded Secret',
       description: 'Detected a potential hardcoded password, API key, or token.',
       fix: 'Store secrets in environment variables.',
@@ -368,6 +377,14 @@ const SECURITY_PATTERNS = {
   // 5. XSS & CLIENT-SIDE RISKS
   // ---------------------------------------------------------
   xss: [
+    {
+      pattern: /\bres\.(?:send|write|end)\s*\(\s*`[^`]*<[^`]*\$\{/gi,
+      title: 'Reflected XSS (Server Response)',
+      description: 'User-influenced data is interpolated into an HTML response without escaping.',
+      fix: 'Render through an auto-escaping template engine, or escape values before interpolating.',
+      severity: 'high',
+      languages: ['javascript', 'typescript']
+    },
     {
       pattern: /\.innerHTML\s*=(?!.*(?:DOMPurify|sanitize|escape))/gi,
       title: 'XSS (innerHTML)',
@@ -503,7 +520,8 @@ async function analyzeCode(code, language = 'javascript') {
 
   // Check each category of security patterns
   for (const [category, patterns] of Object.entries(SECURITY_PATTERNS)) {
-    for (const { pattern, title, description, fix, severity, references } of patterns) {
+    for (const { pattern, title, description, fix, severity, references, languages } of patterns) {
+      if (languages && !languages.includes('all') && !languages.includes(language)) continue;
       // Reset regex state
       pattern.lastIndex = 0;
 
@@ -516,7 +534,7 @@ async function analyzeCode(code, language = 'javascript') {
             id: `security-${issueId++}`,
             type: 'security',
             category,
-            severity,
+            severity: severity === 'medium' ? 'moderate' : severity,
             title,
             line: index + 1,
             description,
