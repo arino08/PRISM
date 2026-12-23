@@ -209,6 +209,14 @@
 .rp-issue-head[aria-expanded='true'] .rp-chevron { transform: rotate(180deg); }
 .rp-issue-body { padding: 0 0.85rem 0.85rem; display: grid; gap: 0.6rem; font-size: 0.8125rem; color: var(--text-secondary); }
 .rp-bad { font-family: var(--font-mono); font-size: 0.75rem; padding: 0.55rem 0.7rem; border-radius: 6px; background: rgba(0, 0, 0, 0.35); color: #fca5a5; white-space: pre-wrap; word-break: break-word; }
+.rp-path { list-style: none; display: grid; }
+.rp-path li { position: relative; padding: 0 0 0.6rem 1.1rem; }
+.rp-path li::before { content: ""; position: absolute; left: 0; top: 0.3rem; width: 7px; height: 7px; border-radius: 50%; background: #fcd34d; }
+.rp-path li:not(:last-child)::after { content: ""; position: absolute; left: 3px; top: 0.85rem; bottom: -0.2rem; width: 1px; background: var(--border-color); }
+.rp-path .is-sink::before { background: #f87171; }
+.rp-path span { font-size: 0.75rem; color: var(--text-secondary); }
+.rp-path pre { margin-top: 0.15rem; font-family: var(--font-mono); font-size: 0.75rem; white-space: pre-wrap; word-break: break-word; }
+.rp-path .is-sink pre { color: #fca5a5; }
 .rp-fix { padding: 0.55rem 0.7rem; border-radius: 6px; background: color-mix(in srgb, var(--sp-chat) 8%, transparent); }
 .rp-fix span { font-family: var(--font-mono); font-size: 0.625rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sp-chat); }
 .rp-fix p { margin-top: 0.15rem; color: var(--text-primary); }

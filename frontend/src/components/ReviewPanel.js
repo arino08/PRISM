@@ -134,7 +134,18 @@ export default function ReviewPanel({ issues = [], isLoading = false, onSelect, 
                   </button>
                   <div className="rp-issue-body" hidden={!isOpen}>
                     {issue.description && <p>{issue.description}</p>}
-                    {issue.code && <pre className="rp-bad">{issue.code}</pre>}
+                    {issue.path ? (
+                      <ol className="rp-path" aria-label="How the value gets here">
+                        {issue.path.map((step) => (
+                          <li key={`${step.line}-${step.role}`} className={`is-${step.role}`}>
+                            <span>L{step.line} {step.what}</span>
+                            <pre>{step.code}</pre>
+                          </li>
+                        ))}
+                      </ol>
+                    ) : (
+                      issue.code && <pre className="rp-bad">{issue.code}</pre>
+                    )}
                     {issue.fix && (
                       <div className="rp-fix">
                         <span>Fix</span>

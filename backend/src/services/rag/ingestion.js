@@ -5,11 +5,11 @@ const { OpenAIEmbeddings } = require('@langchain/openai');
 const fs = require('fs').promises;
 const path = require('path');
 const { glob } = require('glob');
-const { exec } = require('child_process');
+const { execFile } = require('child_process');
 const { promisify } = require('util');
 const os = require('os');
 
-const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
 
 
 
@@ -83,7 +83,8 @@ async function cloneRepo(repoUrl) {
     console.log(`Cloning ${repoUrl} to ${tempDir}...`);
 
     try {
-        await execAsync(`git clone --depth 1 ${repoUrl} ${tempDir}`);
+        // no shell reads the address, and "--" stops it from being read as an option
+        await execFileAsync('git', ['clone', '--depth', '1', '--', repoUrl, tempDir]);
         return tempDir;
     } catch (err) {
         throw new Error(`Failed to clone repository: ${err.message}`);
@@ -92,7 +93,7 @@ async function cloneRepo(repoUrl) {
 
 // Check if input is a GitHub URL
 function isGitHubUrl(input) {
-    return input.startsWith('https://github.com/') || input.startsWith('git@github.com:');
+    return /^(https:\/\/github\.com\/|git@github\.com:)[\w.-]+\/[\w.-]+\/?$/.test(input);
 }
 
 async function ingestRepo(repoInput, apiKey) {
@@ -103,12 +104,12 @@ async function ingestRepo(repoInput, apiKey) {
 
     const client = getClient(apiKey);
     let repoPath = repoInput;
-    let shouldCleanup = false;
+    let clonedTo = null;
 
     // Handle GitHub URLs
     if (isGitHubUrl(repoInput)) {
-        repoPath = await cloneRepo(repoInput);
-        shouldCleanup = true;
+        clonedTo = await cloneRepo(repoInput);
+        repoPath = clonedTo;
     }
 
     try {
@@ -221,10 +222,10 @@ async function ingestRepo(repoInput, apiKey) {
     return { success: true, filesProcessed: files.length };
     } finally {
         // Cleanup: remove cloned repo if we created one
-        if (shouldCleanup && repoPath) {
+        if (clonedTo) {
             try {
-                await fs.rm(repoPath, { recursive: true, force: true });
-                console.log(`Cleaned up temp directory: ${repoPath}`);
+                await fs.rm(clonedTo, { recursive: true, force: true });
+                console.log(`Cleaned up temp directory: ${clonedTo}`);
             } catch (cleanupErr) {
                 console.warn(`Failed to cleanup temp dir: ${cleanupErr.message}`);
             }

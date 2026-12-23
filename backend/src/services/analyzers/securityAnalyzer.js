@@ -3,6 +3,8 @@
  * Supports: JavaScript, TypeScript, Python, Go, Java, Rust, PHP
  */
 
+const { analyzeFlow } = require('./flowAnalyzer');
+
 const SECURITY_PATTERNS = {
   // ---------------------------------------------------------
   // 1. INJECTION VULNERABILITIES (SQL, Command, NoSQL, LDAP)
@@ -513,7 +515,8 @@ const SECURITY_PATTERNS = {
 };
 
 
-async function analyzeCode(code, language = 'javascript') {
+/** Runs the patterns alone: one line at a time, in any language. */
+function matchPatterns(code, language = 'javascript') {
   const issues = [];
   const lines = code.split('\n');
   let issueId = 0;
@@ -550,4 +553,22 @@ async function analyzeCode(code, language = 'javascript') {
   return issues;
 }
 
-module.exports = { analyzeCode };
+/** Pattern rules about injected values, which following the value settles better. */
+const ABOUT_FLOW = /SQL Injection|Command Injection|XSS|eval|Path Traversal|Request Forgery|Open Redirect/i;
+
+/**
+ * Patterns in every language and, in JavaScript that parses, values followed from outside to where
+ * they do damage. There, a pattern match with no such path behind it stays only as a low note.
+ */
+async function analyzeCode(code, language = 'javascript') {
+  const matches = matchPatterns(code, language);
+  const flows = language === 'javascript' ? analyzeFlow(code) : null;
+  if (!flows) return matches;
+  const covered = new Set(flows.flatMap(flow => flow.path.map(step => step.line)));
+  const kept = matches.filter(match => !ABOUT_FLOW.test(match.title) || !covered.has(match.line)).map(match => ABOUT_FLOW.test(match.title)
+    ? { ...match, severity: 'low', description: `${match.description} No value from outside was seen reaching this line.` }
+    : match);
+  return [...flows.map((flow, i) => ({ id: `flow-${i}`, ...flow })), ...kept];
+}
+
+module.exports = { analyzeCode, matchPatterns };

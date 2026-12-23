@@ -88,6 +88,7 @@ PRISM provides a comprehensive suite of AI-powered development tools designed to
 
 #### Dual Analysis Modes
 - **Pattern Mode**: Fast, regex-based analysis (free)
+- **Value tracing (JavaScript)**: Follows values from a request to the query, shell, page, path or address they end in, across functions in the file, and shows every line on the way (free)
 - **LLM Mode**: Deep AI-powered analysis using GPT-4
 - Severity classification (Critical, High, Moderate, Low)
 - Actionable fix suggestions
